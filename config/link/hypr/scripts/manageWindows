@@ -1,0 +1,54 @@
+#!/bin/bash
+get_client() {
+  hyprctl clients | awk -v RS= -v l="$1" '$0 ~ l {print; exit}' | awk '/workspace:/ {gsub(/[()]/, "", $3); print $3}'
+}
+
+moveWindow() {
+  hyprctl dispatch movewindowpixel exact $1 $2,title:Picture-in-Picture
+}
+
+toggleMonitor () {
+  hyprctl monitors -j | jq -r '.[] | "\(.name) \(.activeWorkspace.name)"' | while read -r line; do
+    monitor=$(echo $line | awk '{print $1}' )
+    workspace_id=$(echo $line | awk '{print $2}')
+
+    window_count=$(hyprctl workspaces -j | jq -r --arg WS "$workspace_id" '.[] | select(.name == $WS) | .windows')
+
+    if [[ "$window_count" -eq 0 && "$(hyprctl activeworkspace -j | jq -r .name)" -ne $workspace_id ]]; then
+      hyprctl dispatch dpms off "$monitor"
+    else
+      echo $(hyprctl activeworkspace -j | jq .name)
+      hyprctl dispatch dpms on "$monitor"
+    fi
+  done
+}
+
+while : ; do
+  activeWindow=$(hyprctl activeworkspace | awk '/workspace/ && NR==1 {gsub(/[()]/, "", $4); print $4}')
+  activeMonitor=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name')
+  if [[ "$(get_client "Snapchat")" -ne "(Social)" ]]; then
+    hyprctl dispatch movetoworkspacesilent "Social,title:.*Snapchat.*"
+  fi
+
+  if [[ "$(get_client "Picture-in-Picture")" -ne "${activeWindow}" ]]; then
+    hyprctl dispatch movetoworkspacesilent "${activeWindow},title:Picture-in-Picture"
+    hyprctl dispatch resizewindowpixel exact 395 222,title:Picture-in-Picture
+    toggleMonitor
+    case "$activeMonitor" in
+      "DP-2")
+        moveWindow 2154 37
+        ;;
+      "HDMI-A-1")
+        moveWindow 4076 35
+        ;;
+      "HDMI-A-2")
+        moveWindow 5000 35
+        if [[ "$(hyprctl activeworkspace | awk '/windows/ {print $2}')" -eq 1 ]]; then
+          hyprctl dispatch focuswindow title:Picture-in-Picture && hyprctl dispatch fullscreen
+        else
+          moveWindow 5994 222
+        fi
+    esac
+  fi
+  sleep 2s
+done
