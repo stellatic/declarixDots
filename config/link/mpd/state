@@ -1,8 +1,7 @@
 sw_volume: 98
 audio_device_state:1:PipeWire Sound Server
-state: pause
+state: stop
 current: 503
-time: 254.579
 random: 1
 repeat: 1
 single: 0

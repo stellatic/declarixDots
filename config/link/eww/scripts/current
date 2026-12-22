@@ -1,0 +1,12 @@
+#!/bin/bash
+
+SONG=$(playerctl metadata --format "{{artist}} - {{title}}")
+
+ACTIVE=$(hyprctl activewindow -j | jq -r .title)
+
+cat << EOF
+{
+  "currentSong": "${SONG}",
+  "activeWindow": "${ACTIVE}"
+}
+EOF
