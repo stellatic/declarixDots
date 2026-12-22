@@ -9,69 +9,13 @@
   :stacking "fg"
   :exclusive true
   :namespace "topBar"
-  (combine)
-)
+  (greeter
+    :text "hello"
+    :name "Tim"))
 
-(defwidget combine []
-  (centerbox :orientation "h"
-    (leftSide)
-    (centerSide)
-    (rightSide)
-  )
-)
-
-(defwidget leftSide []
-  (box :orientation "h"
-    :space-evenly false
-    :halign "start"
-    "h"
-  )
-)
-
-(defwidget centerSide []
-  (box :orientation "h"
-    :space-evenly false
-    :haligh "center"
-  )
-)
-
-(defwidget rightSide []
-  (box :orientation "h"
-    :space-evenly false
-    :halign "end"
-    (date)
-    (time)
-  )
-)
-
-(defwidget currentWindow []
-  (box :orientation "h"
-    :space-evenly false
-  )
-)
-
-(defwidget date []
-  (box :orientation "h"
-    :class "date"
-    (label :text show_date)
-  )
-)
-
-(defwidget time []
-  (box :orientation "h"
-    :class "time"
-    (label :text show_time)
-  )
-)
-
-(defpoll show_time :interval "1s"
-  "date_time time"
-)
-
-(defpoll show_date :interval "1s"
-  "date_time date"
-)
-
-(defpoll current_window :interval ".5s"
-  "./scripts/current"
-)
+(defwidget greeter [?text name]
+  (box :orientation "horizontal"
+       :halign "center"
+    text
+    (button :onclick "notify-send 'Hello' 'Hello, ${name}'")
+  ))
